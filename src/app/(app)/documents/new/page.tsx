@@ -6,8 +6,10 @@ import type { Customer, Item } from '@/lib/types'
 export const metadata = { title: 'מסמך חדש' }
 
 export default async function NewDocumentPage() {
+  // ה-middleware כבר וידא שיש משתמש מחובר. היעדר עסק פירושו
+  // שההרשמה הושלמה אבל ההקמה לא.
   const ctx = await getActiveBusiness()
-  if (!ctx) redirect('/login')
+  if (!ctx) redirect('/onboarding')
 
   const supabase = await createClient()
 
