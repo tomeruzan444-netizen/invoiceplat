@@ -58,6 +58,34 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   redirect(safeNext(formData.get('next')))
 }
 
+/**
+ * תרגום שגיאות Supabase להודעות שמסבירות למשתמש מה לעשות.
+ * ברירת המחדל אינה מחזירה את הטקסט המקורי: הוא באנגלית, ולעיתים
+ * חושף פרטי מימוש. במקום זה נרשם ללוג ומוצגת הודעה כללית.
+ */
+function signUpError(message: string): string {
+  const m = message.toLowerCase()
+
+  if (m.includes('already registered') || m.includes('already been registered')) {
+    return 'כתובת האימייל כבר רשומה. נסה להתחבר.'
+  }
+  if (m.includes('rate limit') || m.includes('too many')) {
+    return 'יותר מדי ניסיונות הרשמה. נסה שוב בעוד כמה דקות.'
+  }
+  if (m.includes('invalid') && m.includes('email')) {
+    return 'כתובת האימייל אינה תקינה.'
+  }
+  if (m.includes('password')) {
+    return 'הסיסמה אינה עומדת בדרישות. נסה סיסמה ארוכה יותר.'
+  }
+  if (m.includes('signups not allowed') || m.includes('disabled')) {
+    return 'ההרשמה סגורה כרגע.'
+  }
+
+  console.error('[signup] שגיאה לא מוכרת:', message)
+  return 'ההרשמה נכשלה. נסה שוב בעוד רגע.'
+}
+
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = Credentials.safeParse({
     email: formData.get('email'),
@@ -74,12 +102,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp(parsed.data)
 
-  if (error) {
-    if (error.message.includes('already registered')) {
-      return { error: 'כתובת האימייל כבר רשומה. נסה להתחבר.' }
-    }
-    return { error: error.message }
-  }
+  if (error) return { error: signUpError(error.message) }
 
   // אם אימות אימייל מופעל בפרויקט, אין סשן עד שהמשתמש מאשר.
   if (!data.session) {

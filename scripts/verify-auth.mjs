@@ -175,10 +175,13 @@ const GUARDS = [
 ]
 for (const [t, g] of GUARDS) await admin.query(`alter table ${t} disable trigger ${g}`)
 try {
-  await admin.query(
-    `delete from auth.users where email in ($1, $2)`, [userA.email, userB.email])
+  // סדר הפוך: documents.issued_by מפנה ל-auth.users בלי ON DELETE,
+  // כך שמשתמש שהפיק מסמכים אינו נמחק — שרשרת הביקורת אינה נשברת.
+  // לכן העסקים (ואיתם המסמכים) יורדים ראשונים.
   await admin.query(
     `delete from businesses where name in ('עסק בדיקה א', 'פטור בדיקה')`)
+  await admin.query(
+    `delete from auth.users where email in ($1, $2)`, [userA.email, userB.email])
 } finally {
   for (const [t, g] of GUARDS) await admin.query(`alter table ${t} enable trigger ${g}`)
 }
