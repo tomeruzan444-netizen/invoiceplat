@@ -1,0 +1,36 @@
+# תלויות
+node_modules/
+.pnp
+.pnp.js
+
+# build
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# סודות — לעולם לא ב-git
+.env
+.env.*
+!.env.example
+
+# Supabase
+.supabase/
+supabase/.temp/
+
+# לוגים
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# מערכת הפעלה / עורך
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# פריסה
+.vercel
