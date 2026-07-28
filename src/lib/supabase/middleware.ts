@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { readSupabaseEnv } from './env'
 
 /**
  * מסלולים שנגישים בלי התחברות.
@@ -11,9 +12,14 @@ const PUBLIC_PREFIXES = ['/login', '/signup', '/auth', '/d/', '/api/public/']
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })
 
+  // הגדרה חסרה לא מפילה את כל האתר: מוותרים על רענון הסשן,
+  // והעמוד עצמו יציג שגיאה מובנת במקום 500 של הפלטפורמה.
+  const env = readSupabaseEnv()
+  if (!env) return response
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    env.url,
+    env.anonKey,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
