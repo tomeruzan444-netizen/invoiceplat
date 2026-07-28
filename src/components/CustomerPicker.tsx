@@ -107,7 +107,18 @@ export function CustomerPicker({ customers, value, onSelect, onNewName }: Props)
           setHighlight(0)
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onBlur={() => {
+          // ההשהיה נותנת ל-onMouseDown של האפשרויות לרוץ קודם.
+          setTimeout(() => {
+            setOpen(false)
+            // שם שהוקלד ולא נבחר מהרשימה נחשב ללקוח חדש. בלי זה
+            // המשתמש מקליד שם, רואה אותו בשדה, ולא מבין למה
+            // הטופס טוען שאין לקוח. אם נבחר לקוח מהרשימה,
+            // choose() כבר איפס את השדה ולא נגיע לכאן.
+            const typed = query.trim()
+            if (typed.length > 1) onNewName(typed)
+          }, 150)
+        }}
         onKeyDown={onKeyDown}
         role="combobox"
         aria-expanded={open}

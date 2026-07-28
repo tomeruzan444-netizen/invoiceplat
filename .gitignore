@@ -34,3 +34,6 @@ Thumbs.db
 
 # פריסה
 .vercel
+
+# נתוני בדיקה זמניים
+scripts/.last-test.json

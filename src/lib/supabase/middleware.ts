@@ -1,8 +1,12 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-/** מסלולים שנגישים בלי התחברות */
-const PUBLIC_PREFIXES = ['/login', '/signup', '/auth', '/d/']
+/**
+ * מסלולים שנגישים בלי התחברות.
+ * '/d/' ו-'/api/public/' הם מה שהלקוח פותח מהוואטסאפ — הם מוגנים
+ * בטוקן ולא בסשן, ולכן חייבים לעבור את ה-middleware.
+ */
+const PUBLIC_PREFIXES = ['/login', '/signup', '/auth', '/d/', '/api/public/']
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })

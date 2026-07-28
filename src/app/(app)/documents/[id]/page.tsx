@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient, getActiveBusiness } from '@/lib/supabase/server'
+import { SendPanel } from '@/components/SendPanel'
+import { getShareInfo } from './send-actions'
 import { formatDate, formatMoney } from '@/lib/calc'
 import {
   DOC_TYPE_LABEL,
@@ -43,6 +45,9 @@ export default async function DocumentPage({
   const lines = [...doc.document_lines].sort((a, b) => a.line_no - b.line_no)
   const customerName = doc.customer_snapshot?.name ?? 'ללא לקוח'
 
+  // מסמך מבוטל לא נשלח ללקוח
+  const share = doc.cancelled_at ? null : await getShareInfo(doc.id)
+
   return (
     <main id="main" className="mx-auto max-w-2xl px-4 py-6">
       {issued && (
@@ -51,10 +56,16 @@ export default async function DocumentPage({
           className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-900"
         >
           <div className="font-medium">המסמך הופק</div>
-          <div className="text-sm">
-            שליחה בוואטסאפ ובמייל תתווסף בשלב הבא.
-          </div>
+          <div className="text-sm">אפשר לשלוח אותו ללקוח מטה.</div>
         </div>
+      )}
+
+      {share && (
+        <SendPanel
+          documentId={doc.id}
+          share={share}
+          pdfUrl={`/api/documents/${doc.id}/pdf`}
+        />
       )}
 
       <div className="card p-6">

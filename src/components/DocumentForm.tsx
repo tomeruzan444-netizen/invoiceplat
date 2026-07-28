@@ -117,6 +117,15 @@ export function DocumentForm({ business, customers, items }: Props) {
   const hasContent = lines.some((l) => l.description.trim() && l.unit_price >= 0) && totals.total > 0
   const canSubmit = hasCustomer && hasContent && balanced && !pending
 
+  // כפתור מושבת בלי הסבר הוא מבוי סתום. תמיד אומרים מה חסר.
+  const blockReason = !hasCustomer
+    ? 'בחר לקוח'
+    : !hasContent
+      ? 'הוסף שורה עם תיאור וסכום'
+      : !balanced
+        ? 'התשלום אינו תואם את הסכום'
+        : null
+
   function submit() {
     setError(null)
     startTransition(async () => {
@@ -449,14 +458,19 @@ export function DocumentForm({ business, customers, items }: Props) {
               <span className="num">{formatMoney(totals.total, business.currency)}</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!canSubmit}
-            className="btn-primary shrink-0 px-6 py-3"
-          >
-            {pending ? 'מפיק…' : 'הפק ושלח'}
-          </button>
+          <div className="shrink-0 text-center">
+            <button
+              type="button"
+              onClick={submit}
+              disabled={!canSubmit}
+              className="btn-primary px-6 py-3"
+            >
+              {pending ? 'מפיק…' : 'הפק ושלח'}
+            </button>
+            {blockReason && (
+              <div className="mt-1 text-xs text-amber-700">{blockReason}</div>
+            )}
+          </div>
         </div>
       </div>
     </div>
