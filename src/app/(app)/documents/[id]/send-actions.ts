@@ -10,7 +10,13 @@ import { DOC_TYPE_LABEL } from '@/lib/types'
 export interface ShareInfo {
   token: string
   url: string
+  /** שליחה ישירה למספר של הלקוח. null אם אין לו טלפון תקין */
   whatsappUrl: string | null
+  /** פתיחת וואטסאפ עם בורר אנשי הקשר, בלי נמען קבוע */
+  whatsappPickerUrl: string
+  /** טקסט ההודעה, לשיתוף דרך מערכת ההפעלה */
+  shareText: string
+  shareTitle: string
   customerEmail: string | null
   customerPhone: string | null
 }
@@ -54,21 +60,21 @@ export async function getShareInfo(documentId: string): Promise<ShareInfo | null
   const snapshot = (doc.customer_snapshot ?? {}) as { email?: string; phone?: string }
   const phone = normalizePhone(snapshot.phone)
 
-  const text = messageText(
-    ctx.business.name,
-    DOC_TYPE_LABEL[doc.doc_type as keyof typeof DOC_TYPE_LABEL],
-    doc.display_number,
-    url
-  )
+  const label = DOC_TYPE_LABEL[doc.doc_type as keyof typeof DOC_TYPE_LABEL]
+  const text = messageText(ctx.business.name, label, doc.display_number, url)
+  const encoded = encodeURIComponent(text)
 
   return {
     token,
     url,
     // wa.me פותח את וואטסאפ עם ההודעה מוכנה. אין צורך ב-API של Meta
     // ולא באישור תבנית — המשתמש לוחץ "שלח" בעצמו.
-    whatsappUrl: phone
-      ? `https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(text)}`
-      : null,
+    whatsappUrl: phone ? `https://wa.me/${phone.replace('+', '')}?text=${encoded}` : null,
+    // אותו מנגנון בלי מספר: וואטסאפ פותח את רשימת אנשי הקשר
+    // ומאפשר לבחור למי לשלוח, כולל קבוצות.
+    whatsappPickerUrl: `https://wa.me/?text=${encoded}`,
+    shareText: text,
+    shareTitle: `${label} ${doc.display_number}`,
     customerEmail: snapshot.email ?? null,
     customerPhone: phone,
   }
